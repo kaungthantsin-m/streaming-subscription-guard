@@ -1,0 +1,14 @@
+{
+  "category": "General",
+  "guid": "2e81fbac-ad6e-46ee-999c-69d839439a1f",
+  "name": "Subscription Guard",
+  "overview": "Subscription expiry enforcement + in-client renew CTA",
+  "description": "Blocks playback for expired accounts with a renew message, nudges near-expiry customers, and hard-disables lapsed accounts as a backstop.",
+  "owner": "example",
+  "targetAbi": "10.11.10.0",
+  "framework": "net9.0",
+  "version": "1.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": [ "Jellyfin.Plugin.SubscriptionGuard.dll" ]
+}

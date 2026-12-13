@@ -1,0 +1,100 @@
+{
+ "font": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+ "note": "Code slots measured in a browser from the clip designs; y = top of the font line (drawtext y_align=font). Bases are 1920x1080, 20 s.",
+ "kinds": {
+  "renew": {
+   "base": "base-renew.mp4",
+   "layers": [
+    {
+     "name": "badge",
+     "x": 1572,
+     "w": 200,
+     "center": false,
+     "y": 90.11,
+     "size": 36,
+     "color": "0xffd166",
+     "in": null,
+     "out": null
+    },
+    {
+     "name": "chat",
+     "x": 1388,
+     "w": 330,
+     "center": true,
+     "y": 367.2,
+     "size": 60,
+     "color": "0x0b1220",
+     "in": [
+      6.0,
+      6.6
+     ],
+     "out": [
+      9.4,
+      10.0
+     ]
+    },
+    {
+     "name": "big",
+     "x": 277,
+     "w": 640,
+     "center": false,
+     "y": 387.31,
+     "size": 120,
+     "color": "0xffd166",
+     "in": [
+      15.8,
+      16.4
+     ],
+     "out": null
+    }
+   ]
+  },
+  "expired": {
+   "base": "base-expired.mp4",
+   "layers": [
+    {
+     "name": "badge",
+     "x": 1572,
+     "w": 200,
+     "center": false,
+     "y": 84.81,
+     "size": 36,
+     "color": "0xffd166",
+     "in": null,
+     "out": null
+    },
+    {
+     "name": "chat",
+     "x": 1388,
+     "w": 330,
+     "center": true,
+     "y": 367.2,
+     "size": 60,
+     "color": "0x0b1220",
+     "in": [
+      6.0,
+      6.6
+     ],
+     "out": [
+      9.4,
+      10.0
+     ]
+    },
+    {
+     "name": "big",
+     "x": 277,
+     "w": 640,
+     "center": false,
+     "y": 387.31,
+     "size": 120,
+     "color": "0xffd166",
+     "in": [
+      15.8,
+      16.4
+     ],
+     "out": null
+    }
+   ]
+  }
+ }
+}

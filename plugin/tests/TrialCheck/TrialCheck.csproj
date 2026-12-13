@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks of the trial and pre-roll rules against the BUILT plugin, with stand-ins for Jellyfin's services.
+       Run: dotnet run -c Release (in this folder, after building the plugin; prints "trial check ok"). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PluginDll Condition="'$(PluginDll)' == ''">$(MSBuildThisFileDirectory)../../bin/Release/net9.0/Jellyfin.Plugin.SubscriptionGuard.dll</PluginDll>
+    <JellyfinDir Condition="'$(JellyfinDir)' == ''">/usr/lib/jellyfin/bin</JellyfinDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="Jellyfin.Plugin.SubscriptionGuard"><HintPath>$(PluginDll)</HintPath></Reference>
+    <Reference Include="MediaBrowser.Common"><HintPath>$(JellyfinDir)/MediaBrowser.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MediaBrowser.Controller"><HintPath>$(JellyfinDir)/MediaBrowser.Controller.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MediaBrowser.Model"><HintPath>$(JellyfinDir)/MediaBrowser.Model.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jellyfin.Database.Implementations"><HintPath>$(JellyfinDir)/Jellyfin.Database.Implementations.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jellyfin.Data"><HintPath>$(JellyfinDir)/Jellyfin.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.EntityFrameworkCore"><HintPath>$(JellyfinDir)/Microsoft.EntityFrameworkCore.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

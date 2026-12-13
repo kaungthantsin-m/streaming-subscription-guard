@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subscription Guard</title>
+</head>
+<body>
+<!-- Every setting of PluginConfiguration except Expiries (the portal's guard sync writes those every 5 min) and the
+     two clip item ids (the plugin writes them). Save re-reads the config first, so nothing the sync wrote is lost. -->
+<div id="SubscriptionGuardConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <h2>Subscription Guard</h2>
+            <p id="igStatus" class="fieldDescription"></p>
+
+            <form id="SubscriptionGuardConfigForm">
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" data-k="Enabled" />
+                        <span>Enabled (off = no messages, no pre-rolls, no trial metering)</span>
+                    </label>
+                </div>
+
+                <h3>Free trial</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input is="emby-checkbox" type="checkbox" data-k="TrialEnabled" />
+                        <span>Meter trial accounts</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Off = a trial account watches its whole 7-day window. The bot's offer switch is separate: FREE_TRIAL in the bot .env.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" data-k="TrialPlaySeconds" data-scale="60" min="0" label="Watching time per trial (minutes)" />
+                    <div class="fieldDescription">Counted only while a video plays. The bot's messages say 1 hour: change them too if you change this.</div>
+                </div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="TrialNoticeHeader" label="Trial start: header" /></div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-k="TrialNoticeText" label="Trial start: text" />
+                    <div class="fieldDescription">{minutes} = whole minutes left.</div>
+                </div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="TrialEndHeader" label="Trial over: header" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="TrialEndText" label="Trial over: text" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="TrialDeviceText" label="This device already had a trial" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="TrialOtherDeviceText" label="Trial played on a second device" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="TrialOneScreenText" label="Trial on a second screen" /></div>
+
+                <h3>Expired and near-expiry messages</h3>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="ExpiredHeader" label="Expired: header" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="ExpiredText" label="Expired: text" /></div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" data-k="WarnDays" min="0" label="Near-expiry pop-up: days before the end (0 = off)" />
+                </div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="WarnHeader" label="Near-expiry: header" /></div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-k="WarnText" label="Near-expiry: text" />
+                    <div class="fieldDescription">{days} = days left.</div>
+                </div>
+
+                <h3>Renewal pre-roll</h3>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-k="PrerollEnabled" /><span>Play the renewal clip before videos</span></label></div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-k="PrerollAllUsers" /><span>For every customer</span></label>
+                    <div class="fieldDescription checkboxFieldDescription">Off = only plans ending within the days below.</div>
+                </div>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="PrerollDays" min="0" label="Plans ending within (days)" /></div>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="PrerollCooldownMinutes" min="0" label="At most once per customer every (minutes, 0 = every video)" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="PrerollPath" label="Clip file on the server" /></div>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="PrerollClipSeconds" min="0" label="Clip length (seconds, 0 = read from the file)" /></div>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="PrerollFallbackCooldownMinutes" min="0" label="Apps that can't play the clip get a pop-up instead, at most every (minutes)" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="PrerollMessageHeader" label="That pop-up: header" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="PrerollMessageText" label="That pop-up: text" /></div>
+
+                <h3>App advert pre-roll</h3>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-k="TrialAdEnabled" /><span>Trial accounts: the advert before EVERY video, on every app (not counted in their watching time)</span></label></div>
+                <div class="checkboxContainer"><label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-k="AdPrerollEnabled" /><span>Play the advert before videos</span></label></div>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="AdPrerollCooldownMinutes" min="0" label="At most once per customer every (minutes; 2880 = 2 days)" /></div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" data-k="AdPrerollClients" label="Only on these apps (comma-separated, part of the app's name)" />
+                    <div class="fieldDescription">Empty = every app. The renewal clip always wins over the advert.</div>
+                </div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="AdPrerollExcludeDevices" label="Never on devices named (comma-separated)" /></div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="AdPrerollPath" label="Advert file on the server" /></div>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="AdPrerollClipSeconds" min="0" label="Advert length (seconds)" /></div>
+
+                <h3>Advanced</h3>
+                <div class="inputContainer"><input is="emby-input" type="number" data-k="MessageTimeoutMs" data-scale="1000" min="0" label="Pop-ups stay on screen (seconds)" /></div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" data-k="HardBlockNoMessageClients" /><span>Switch off the whole account of an expired customer seen on an app below</span></label>
+                    <div class="fieldDescription checkboxFieldDescription">Off when the server plays an end clip instead: ended accounts stay signed in and get the clip.</div>
+                </div>
+                <div class="inputContainer"><input is="emby-input" type="text" data-k="NoMessageClients" data-list="1" label="Apps that can't show pop-ups (comma-separated)" /></div>
+
+                <br />
+                <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Save</span></button>
+            </form>
+
+            <h3>Trial accounts</h3>
+            <p class="fieldDescription">"Free device lock": the account's next device becomes its trial device (a new app install, cleared app data, staff who played on it). Devices it already played on stay used.</p>
+            <div id="igTrials"></div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = 'a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d';
+            var page = document.querySelector('#SubscriptionGuardConfigPage');
+            var fields = function () { return page.querySelectorAll('[data-k]'); };
+            var uniq = function (a) {   // NoMessageClients grows by 5 at every load (XML adds to the defaults)
+                var seen = {}, out = [];
+                a.forEach(function (x) { x = String(x).trim(); var k = x.toLowerCase(); if (x && !seen[k]) { seen[k] = 1; out.push(x); } });
+                return out;
+            };
+
+            function fill(config) {
+                fields().forEach(function (el) {
+                    var k = el.getAttribute('data-k'), v = config[k], s = +el.getAttribute('data-scale') || 1;
+                    if (el.type === 'checkbox') el.checked = !!v;
+                    else if (el.getAttribute('data-list')) el.value = uniq(v || []).join(', ');
+                    else if (el.type === 'number') el.value = v == null ? '' : Math.round(v / s * 100) / 100;
+                    else el.value = v == null ? '' : v;
+                });
+            }
+
+            function read(config) {
+                fields().forEach(function (el) {
+                    var k = el.getAttribute('data-k'), s = +el.getAttribute('data-scale') || 1;
+                    if (el.type === 'checkbox') config[k] = el.checked;
+                    else if (el.getAttribute('data-list')) config[k] = uniq(el.value.split(','));
+                    else if (el.type === 'number') {   // an emptied box keeps its value: 0 trial minutes = trials not metered
+                        if (el.value.trim() !== '' && isFinite(parseFloat(el.value))) config[k] = Math.max(0, Math.round(parseFloat(el.value) * s));
+                    }
+                    else config[k] = el.value;
+                });
+                return config;
+            }
+
+            function cell(row, text) { var td = document.createElement('td'); td.textContent = text; row.appendChild(td); return td; }
+
+            function loadTrials() {
+                var box = page.querySelector('#igTrials');
+                ApiClient.getJSON(ApiClient.getUrl('SubscriptionGuard/Trials')).then(function (list) {
+                    box.textContent = '';
+                    if (!list.length) { box.textContent = 'No trial accounts.'; return; }
+                    var t = document.createElement('table'); t.className = 'detailTable';
+                    var h = t.insertRow();
+                    ['Account', 'Watched', 'Ended', ''].forEach(function (x) { cell(h, x).style.fontWeight = 'bold'; });
+                    list.forEach(function (x) {
+                        var r = t.insertRow();
+                        cell(r, x.Username);
+                        cell(r, Math.floor(x.UsedSeconds / 60) + ' of ' + Math.round(x.LimitSeconds / 60) + ' min');
+                        cell(r, x.EndedUtc ? new Date(x.EndedUtc).toLocaleString() + (x.EndedBy ? ' (' + x.EndedBy + ')' : '') : '');
+                        var b = document.createElement('button');
+                        b.setAttribute('is', 'emby-button'); b.className = 'raised emby-button'; b.type = 'button';
+                        b.textContent = 'Free device lock';
+                        b.addEventListener('click', function () {
+                            if (!confirm('Free the device lock of ' + x.Username + '?')) return;
+                            ApiClient.ajax({ type: 'DELETE', url: ApiClient.getUrl('SubscriptionGuard/Trials/' + encodeURIComponent(x.Username) + '/Device') })
+                                .then(function () { Dashboard.alert('Device lock of ' + x.Username + ' freed.'); },
+                                      function () { Dashboard.alert('Could not free it (not a trial account any more?).'); });
+                        });
+                        cell(r, '').appendChild(b);
+                    });
+                    box.appendChild(t);
+                }, function () { box.textContent = 'Could not read the trial accounts.'; });
+            }
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    fill(config);
+                    Dashboard.hideLoadingMsg();
+                });
+                ApiClient.getJSON(ApiClient.getUrl('SubscriptionGuard/Status')).then(function (s) {
+                    page.querySelector('#igStatus').textContent = (s.Enabled ? 'On' : 'OFF') + ': ' + s.TrackedUsers
+                        + ' accounts synced from the portal, ' + s.ExpiredUsers + ' of them ended.';
+                });
+                loadTrials();
+            });
+
+            page.querySelector('#SubscriptionGuardConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                // read the config again right before saving: the portal's sync may have written new end dates since the page opened
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    ApiClient.updatePluginConfiguration(pluginId, read(config)).then(function (result) {
+                        Dashboard.processPluginConfigurationUpdateResult(result);
+                    });
+                });
+                return false;
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>
